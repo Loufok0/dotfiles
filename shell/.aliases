@@ -1,0 +1,26 @@
+# Alias
+
+alias rb='re; source ~/.zshrc'
+
+alias brc='nvim ~/.zshrc'
+alias vrc='nvim ~/.config/nvim/init.lua'
+
+alias please='sudo $(history -p !!)'
+
+alias rf='rm -Rf'
+alias cp='cp -r'
+alias re='clear'
+alias ree='re; e'
+
+alias gs='git status'
+alias ga='git add -A'
+alias gc='git commit -m'
+alias gp='git push'
+alias gco='git checkout'
+alias gl='git log --oneline --graph --decorate --pretty -n 5'
+
+alias gcc='gcc -Wall -Wextra -Werror'
+alias gccd='gcc -g -gdwarf-4'
+
+alias baise="pulseaudio -k && pulseaudio -k && pulseaudio -k && pulseaudio -k || pulseaudio --start"
+alias py='python3 -m venv venv && source venv/bin/activate'

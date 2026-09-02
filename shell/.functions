@@ -1,0 +1,141 @@
+# Functions
+
+g() {
+    if [ "$#" -ne 1 ]; then
+        echo "Usage: g <repo-name>"
+        return 1
+    fi
+    git clone --recursive "git@github.com:Loufok0/$1.git"
+}
+
+gr() {
+    if [ "$#" -lt 1 ]; then
+        echo "Usage: grep_context MOT_RECHERCHE [LINES]"
+        return 1
+    fi
+
+    local mot="$1"
+	local lines="${2:-1}"
+
+	echo ""
+    grep -r "$mot"
+	echo ""
+	echo "================================================================="
+	echo ""
+	grep -rhn -B "$lines" -A "$lines" --color=never "$mot" | awk -v mot="$mot" '
+        BEGIN {red="\033[31m"; reset="\033[0m"}
+        /^--$/ {print "\t---------------------------------------------------------"; next}
+        {
+            gsub(mot, red mot reset)
+            print
+        }
+    ' | sed -e "s/$mot/$(printf '\033[31m')$mot$(printf '\033[0m')/g"
+}
+
+gggg() {
+	ga >/dev/null
+	if [ "$1" = "n" ]; then
+		git commit -m "Normed"
+	elif [ "$1" = "l" ]; then
+		git commit -m "Corrected some leaks"
+	elif [ "$#" -eq 1 ]; then
+		git commit -m $1  >/dev/null
+	else
+		local M=$(gs | grep -e "deleted" -e "new file" -e "modified")
+		git commit -m "Updated (default commit)" -m "$M" >/dev/null
+fi
+	gp
+	echo ""
+	git log --oneline --graph --decorate --pretty -n 1
+}
+
+dif() {
+    if [ "$#" -ne 2 ]; then
+        echo "Usage: diff_color_classic <file1> <file2>"
+        return 1
+    fi
+
+	# Rouge
+	echo -e "\e[31m$1\e[0m"
+
+	# Vert
+	echo -e "\e[32m$2\e[0m"
+
+    # On utilise diff sans option -u pour obtenir le format classique.
+    diff "$1" "$2" | sed -e 's/^\([0-9,]*[acd][0-9,]*\)/\x1b[34m\1\x1b[0m/' -e 's/^\(<.*\)/\x1b[31m\1\x1b[0m/'  -e 's/^\(>.*\)/\x1b[32m\1\x1b[0m/'
+}
+
+
+e() {
+    if [ "$#" -gt 0 ]; then
+		cd "$1" && (
+		nvim -c "vsp ." \
+		-c "vertical resize 20" \
+		|| echo "Impossible d'ouvrir le dossier."
+		#	-c "wincmd w" \
+		#	-c "below term"\
+		#	-c "resize 10" \
+		)
+    else
+		nvim -c "vsp ." \
+		-c "vertical resize 20" \
+		|| echo "Impossible d'ouvrir le dossier."
+		#	-c "wincmd w" \
+		#	-c "below term"\
+		#	-c "resize 10" \
+    fi
+}
+
+icpp() {
+    cat > Makefile <<EOF
+NAME = $1
+
+CXX = c++
+CXXFLAGS = -Wall -Wextra -Werror -std=c++98
+
+SRCS = \$(NAME).cpp\\
+	main.cpp
+
+OBJS = \$(SRCS:.cpp=.o)
+
+RM = rm -f
+
+all: \$(NAME)
+
+\$(NAME): \$(OBJS)
+	\$(CXX) \$(OBJS) \$(CXXFLAGS) -o \$(NAME)
+	@echo \$(NAME)" compiled!\n"
+
+%.o: %.cpp
+	@\$(CXX) \$(CXXFLAGS) -c $< -o \$@
+
+clean:
+	\$(RM) \$(OBJS)
+
+fclean:
+	\$(RM) \$(OBJS) \$(NAME)
+
+re:
+	@make fclean
+	@make all
+
+run:
+	@make re
+	@make clean
+	@echo "Running " \$(NAME) "!\n\n"
+	./\$(NAME)
+
+
+print-name:
+	@echo \$(NAME)
+
+EOF
+
+    if [ "$#" -gt 0 ]; then
+		touch "main.cpp"
+        touch "$1.cpp"
+        touch "$1.hpp"
+    else
+        touch "main.cpp"
+    fi
+}
