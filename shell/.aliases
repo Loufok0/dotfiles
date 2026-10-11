@@ -4,6 +4,7 @@ alias rb='re; source ~/.zshrc'
 
 alias brc='nvim ~/.zshrc'
 alias vrc='nvim ~/.config/nvim/init.lua'
+alias n='nvim'
 
 alias please='sudo $(history -p !!)'
 

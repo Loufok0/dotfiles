@@ -1,0 +1,16 @@
+{
+	// Group Hardware
+	"group/hardware": {
+		"orientation": "horizontal",
+		"modules": [
+			"repulseaudio",
+			"pulseaudio",
+			"cpu",
+			"memory",
+			"disk",
+			"bluetooth",
+			"network",
+			"battery"
+		]
+	}
+}
